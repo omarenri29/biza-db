@@ -6,6 +6,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["app", "log"]
 }
 
 /// MercadoPago payment → account provisioning status
@@ -22,22 +23,24 @@ model Payment {
   @@index([userPhone])
   @@index([accountStatus])
   @@map("payments")
+  @@schema("app")
 }
 
 /// Anti-spam tracker for renewal WhatsApp reminders
 model RenewalReminder {
-  id         String   @id @default(cuid())
-  username   String
-  type       String // "expired" | "expiring"
-  firstSent  DateTime @map("first_sent")
-  lastSent   DateTime @map("last_sent")
-  totalSent  Int      @default(1) @map("total_sent")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id        String   @id @default(cuid())
+  username  String
+  type      String // "expired" | "expiring"
+  firstSent DateTime @map("first_sent")
+  lastSent  DateTime @map("last_sent")
+  totalSent Int      @default(1) @map("total_sent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@unique([username, type])
   @@index([username])
   @@map("renewal_reminders")
+  @@schema("app")
 }
 
 /// Phone OTP verification (biza-installation)
@@ -54,6 +57,7 @@ model PhoneOtp {
 
   @@index([expiresAt])
   @@map("phone_otps")
+  @@schema("app")
 }
 
 /// App logs (replaces Azure blob log containers). Retained 30 days.
@@ -74,4 +78,5 @@ model AppLog {
   @@index([category, createdAt(sort: Desc)])
   @@index([level, createdAt(sort: Desc)])
   @@map("app_logs")
+  @@schema("log")
 }

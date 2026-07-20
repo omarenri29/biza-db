@@ -52,6 +52,13 @@ await purgeOldLogs();
 
 ## Schema
 
+PostgreSQL schemas (not `public`):
+
+| PG schema | Models |
+|---|---|
+| `app` | `Payment`, `RenewalReminder`, `PhoneOtp` |
+| `log` | `AppLog` |
+
 | Model | Purpose |
 |---|---|
 | `Payment` | MercadoPago payment → account status |
