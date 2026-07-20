@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// MercadoPago payment → account provisioning status
+model Payment {
+  id            String   @id @default(cuid())
+  paymentId     String   @unique @map("payment_id")
+  userPhone     String   @map("user_phone")
+  productId     String?  @map("product_id")
+  accountStatus String   @map("account_status")
+  meta          Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([userPhone])
+  @@index([accountStatus])
+  @@map("payments")
+}
+
+/// Anti-spam tracker for renewal WhatsApp reminders
+model RenewalReminder {
+  id         String   @id @default(cuid())
+  username   String
+  type       String // "expired" | "expiring"
+  firstSent  DateTime @map("first_sent")
+  lastSent   DateTime @map("last_sent")
+  totalSent  Int      @default(1) @map("total_sent")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([username, type])
+  @@index([username])
+  @@map("renewal_reminders")
+}
+
+/// Phone OTP verification (biza-installation)
+model PhoneOtp {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  code      String
+  sentAt    DateTime @map("sent_at")
+  expiresAt DateTime @map("expires_at")
+  attempts  Int      @default(0)
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([expiresAt])
+  @@map("phone_otps")
+}
+
+/// App logs (replaces Azure blob log containers). Retained 30 days.
+model AppLog {
+  id        BigInt   @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at")
+  source    String // "biza-bot" | "biza-installation"
+  category  String // "bot" | "rpa" | "mercadopago" | "general"
+  level     String   @default("info") // "info" | "warn" | "error"
+  component String
+  userId    String?  @map("user_id")
+  event     String?
+  message   String
+  meta      Json?
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId])
+  @@index([category, createdAt(sort: Desc)])
+  @@index([level, createdAt(sort: Desc)])
+  @@map("app_logs")
+}
