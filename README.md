@@ -61,14 +61,29 @@ PostgreSQL schemas (not `public`):
 
 | Model | Purpose |
 |---|---|
-| `Payment` | MercadoPago payment → account status |
+| `Payment` | MercadoPago payment → account status (`origin`: `whatsapp` \| `webapp`) |
 | `RenewalReminder` | Anti-spam tracker for renewal WhatsApps |
 | `PhoneOtp` | Installation OTP verification |
 | `AppLog` | App logs (30-day retention) |
 
 ## Migrate (Railway)
 
-With `DATABASE_URL` pointing at Railway Postgres:
+The `biza-db` service is a **one-shot job**: on every push to `main`, Railway deploys and runs:
+
+```bash
+npx prisma migrate deploy
+```
+
+Configured via [`railway.toml`](./railway.toml) (`restartPolicyType = NEVER` → status **Completed**).
+
+### Railway checklist
+
+1. Service connected to the `biza-db` GitHub repo, branch `main`
+2. Variable `DATABASE_URL` = Postgres connection (prefer the **private** Railway URL, e.g. `postgres.railway.internal`)
+3. Start command / `railway.toml` as above — **not** a long-running web process
+4. `prisma` is in `dependencies` so production install includes the CLI
+
+Manual run (local or Railway shell):
 
 ```bash
 npm run migrate:deploy

@@ -18,12 +18,15 @@ model Payment {
   userPhone     String   @map("user_phone")
   productId     String?  @map("product_id")
   accountStatus String   @map("account_status")
+  /// Channel that started checkout: "whatsapp" | "webapp"
+  origin        String?
   meta          Json?
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@index([userPhone])
   @@index([accountStatus])
+  @@index([origin])
   @@map("payments")
   @@schema("app")
 }
