@@ -1,6 +1,6 @@
 {
   "name": "@omarenri29/biza-db",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Shared Prisma schema and client for Biza apps",
   "type": "module",
   "main": "./dist/index.js",
