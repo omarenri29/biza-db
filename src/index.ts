@@ -3,6 +3,7 @@ export type {
   Payment,
   RenewalReminder,
   PhoneOtp,
+  BannedPhone,
   AppLog,
 } from "./generated/client/index.js";
 

@@ -65,6 +65,22 @@ model PhoneOtp {
   @@schema("app")
 }
 
+/// Permanently banned phones — block account provisioning on MP webhook / createlink
+model BannedPhone {
+  id        String   @id @default(cuid())
+  /// Digits only, e.g. 5216671234567 (same format as payments.user_phone)
+  phone     String   @unique
+  reason    String?
+  /// Optional note (claim id, who banned, etc.)
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([phone])
+  @@map("banned_phones")
+  @@schema("app")
+}
+
 /// App logs (replaces Azure blob log containers). Retained 30 days.
 model AppLog {
   id        BigInt   @id @default(autoincrement())
